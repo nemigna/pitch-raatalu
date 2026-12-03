@@ -66,7 +66,9 @@ After import, use the production URL for future writing. Local and cloud databas
 
 Keep weekly workspace dumps on encrypted storage outside the database and repository. Supabase recommends off-site exports for [Free projects](https://supabase.com/docs/guides/platform/backups); do not assume managed daily backups are included.
 
-Using a PostgreSQL client at least as new as the hosted server, configure the provider's **direct or session-pooler** connection with `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, and TLS. Store the password in an owner-readable PostgreSQL password file, rather than a command-line URL. These are database connection credentials, not the REST service key. Then:
+Use `psql`, `pg_dump`, and `pg_restore` from the same PostgreSQL major version as the hosted server, and restore into that same major version or a supported newer version. A newer dump tool can emit SQL that an older restore server does not recognize. CI explicitly selects PostgreSQL 16 tools for its PostgreSQL 16 test server.
+
+Configure the provider's **direct or session-pooler** connection with `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, and TLS. Store the password in an owner-readable PostgreSQL password file, rather than a command-line URL. These are database connection credentials, not the REST service key. Then:
 
 ```sh
 pg_dump --format=custom --data-only --table=public.screenplays \
