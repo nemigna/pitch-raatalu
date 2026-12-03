@@ -1,6 +1,8 @@
 # Supabase and Vercel deployment
 
-The cloud adapter, SQL migration, migration helper and CI configuration are implemented. No hosted project has been linked or deployed yet. Existing `.env.local` and SQLite data still select the local workspace.
+The cloud adapter, SQL migration, migration helper and CI configuration are implemented. Supabase project `juinpdejvxzpymxubkkf` is healthy in Mumbai, with the workspace migration applied and database permission, revision, trash and login-limit checks passing. Vercel project `pitch-raatalu` is linked to `nemigna/pitch-raatalu` in `nemigna-s-projects`, with Node.js 22.x and production domain `https://pitch-raatalu.vercel.app`.
+
+Production setup is in progress: six environment variables are configured, but `SUPABASE_SERVICE_ROLE_KEY` still needs to be supplied through the authenticated dashboard. The initial Git deployment built successfully; it predates the production credentials and is not a verified working cloud workspace. After adding the missing key, redeploy and complete the hosted checks below. Existing `.env.local` and SQLite data still select the local workspace; no local drafts have been imported.
 
 ## 1. Prepare Supabase
 
