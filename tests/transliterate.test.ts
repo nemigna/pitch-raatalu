@@ -144,3 +144,30 @@ describe('Telugu transliteration in the editor', () => {
     expect(editor.state.doc.child(0).textContent).toBe('INT. HOUSE - NIGHT');
   });
 });
+
+ describe('English escape typing regression', () => {
+  it.each(['##', '`'])('preserves phrases inside %s and resumes Telugu afterward', delimiter => {
+    open({ type: 'doc', content: [block('action')] });
+    typingMode.language = 'te';
+    editor.commands.insertContent(delimiter + 'Hello');
+    key(' ');
+    expect(editor.state.doc.child(0).textContent).toBe(delimiter + 'Hello');
+    editor.commands.insertContent(' world');
+    key('!');
+    expect(editor.state.doc.child(0).textContent).toBe(delimiter + 'Hello world');
+    editor.commands.insertContent('!' + delimiter);
+    key(' ');
+    expect(editor.state.doc.child(0).textContent).toBe('Hello world!');
+    editor.commands.insertContent(' halO');
+    key(' ');
+    expect(editor.state.doc.child(0).textContent).toBe('Hello world! హలో');
+  });
+  it.each(['##', '`'])('preserves an open %s escape on Enter', delimiter => {
+    open({ type: 'doc', content: [block('action')] });
+    typingMode.language = 'te';
+    editor.commands.insertContent(delimiter + 'Hello');
+    key('Enter');
+    expect(editor.state.doc.child(0).textContent).toBe(delimiter + 'Hello');
+    expect(editor.state.doc.childCount).toBe(2);
+  });
+ });

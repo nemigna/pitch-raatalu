@@ -27,7 +27,33 @@ export const TeluguTransliteration = Extension.create({
       if (typingMode.language !== 'te' || this.editor.view.composing) return false;
       const { $from, empty } = this.editor.state.selection;
       if (!empty || !$from.parent.isTextblock) return false;
-      const word = $from.parent.textBetween(0, $from.parentOffset).match(/[a-zA-Z'~@^&#|$`]+$/);
+      const prefix = $from.parent.textBetween(0, $from.parentOffset);
+      // Read delimiters from the start of the block: a space or punctuation
+      // inside an unfinished escape must not transliterate its English text.
+      let delimiter: string | null = null;
+      let escapeStart = 0;
+      let closedStart = -1;
+      let closedEnd = -1;
+      for (let i = 0; i < prefix.length; i++) {
+        const token = prefix.startsWith('##', i) ? '##' : prefix[i] === '`' ? '`' : null;
+        if (!token) continue;
+        if (!delimiter) {
+          delimiter = token;
+          escapeStart = i;
+        } else if (token === delimiter) {
+          delimiter = null;
+          closedStart = escapeStart;
+          closedEnd = i + token.length;
+        }
+        i += token.length - 1;
+      }
+      if (delimiter) return false;
+      if (closedEnd === prefix.length) {
+        const text = transliterateTelugu(prefix.slice(closedStart));
+        this.editor.chain().insertContentAt({ from: $from.start() + closedStart, to: $from.pos }, { type: 'text', text }).run();
+        return false;
+      }
+      const word = prefix.slice(Math.max(0, closedEnd)).match(/[a-zA-Z'~@^&#|$`]+$/);
       if (!word) return false;
       const telugu = transliterateTelugu(word[0]);
       if (telugu === word[0]) return false;
