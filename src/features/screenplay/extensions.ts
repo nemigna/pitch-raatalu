@@ -3,6 +3,7 @@ import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { elementTypes, enterNext, tabNext, type ElementType } from './model';
 import { findText } from './search';
+import { transliterateTelugu, typingMode } from './transliterate';
 import type { LayoutResult } from './layout';
 
 export const screenplayNodes = ['action', ...elementTypes.filter(t => t !== 'action')].map(name => Node.create({
@@ -11,6 +12,33 @@ export const screenplayNodes = ['action', ...elementTypes.filter(t => t !== 'act
   parseHTML() { return name === 'action' ? [{ tag: 'p[data-type="action"]' }, { tag: 'p:not([data-type])' }, { tag: 'div:not([data-type])' }] : [{ tag: `p[data-type="${name}"]` }]; },
   renderHTML({ HTMLAttributes }) { return ['p', mergeAttributes(HTMLAttributes, { 'data-type': name, class: `script-block element-${name}` }), 0]; },
 }));
+// Keys that finish a word: pressing any of them transliterates the
+// English-spelled word just before the cursor into Telugu script.
+// The apostrophe is not a separator — primes are part of the scheme
+// (t' → ట, th' → ఠ, s' → శ).
+const wordSeparators = [' ', 'Enter', 'Tab', '.', ',', ';', ':', '?', '!', '(', ')', '[', ']', '{', '}', '"', '-', '/', '—'];
+
+export const TeluguTransliteration = Extension.create({
+  // Above ScreenplayKeys so a separator key (Enter, Tab, …) converts the
+  // word first and then continues to the screenplay navigation handlers.
+  name: 'teluguTransliteration', priority: 1001,
+  addKeyboardShortcuts() {
+    const convert = () => {
+      if (typingMode.language !== 'te' || this.editor.view.composing) return false;
+      const { $from, empty } = this.editor.state.selection;
+      if (!empty || !$from.parent.isTextblock) return false;
+      const word = $from.parent.textBetween(0, $from.parentOffset).match(/[a-zA-Z'~@^&#|$`]+$/);
+      if (!word) return false;
+      const telugu = transliterateTelugu(word[0]);
+      if (telugu === word[0]) return false;
+      this.editor.chain().insertContentAt({ from: $from.pos - word[0].length, to: $from.pos }, { type: 'text', text: telugu }).run();
+      // Let the separator key still be handled normally after the conversion.
+      return false;
+    };
+    return Object.fromEntries(wordSeparators.map(key => [key, convert]));
+  },
+});
+
 export const ScreenplayKeys = Extension.create({
   name: 'screenplayKeys', priority: 1000,
   addKeyboardShortcuts() {
@@ -40,7 +68,10 @@ export const ScreenplayKeys = Extension.create({
           if (!node.isTextblock) return;
           if (!node.attrs.id || seen.has(node.attrs.id)) tr.setNodeMarkup(pos, undefined, { ...node.attrs, id: crypto.randomUUID() });
           seen.add(tr.doc.nodeAt(pos)?.attrs.id);
-          if (['sceneHeading','character','transition','shot'].includes(node.type.name)) node.descendants((child, offset) => {
+          // Keep English spellings as typed while Telugu transliteration is
+          // on — capitals carry meaning there (A → ఆ, K → ఖ) — and let the
+          // usual uppercase screenplay styling resume in English mode.
+          if (['sceneHeading','character','transition','shot'].includes(node.type.name) && typingMode.language !== 'te') node.descendants((child, offset) => {
             if (child.isText && /[a-z]/.test(child.text!)) tr.replaceWith(pos + 1 + offset, pos + 1 + offset + child.nodeSize, state.schema.text(child.text!.replace(/[a-z]/g, c => c.toUpperCase()), child.marks));
           });
           return false;

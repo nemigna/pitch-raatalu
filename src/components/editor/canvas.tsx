@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { screenplayNodes, ScreenplayKeys, SearchHighlight, Pagination, paginationKey } from '@/features/screenplay/extensions';
+import { screenplayNodes, ScreenplayKeys, TeluguTransliteration, SearchHighlight, Pagination, paginationKey } from '@/features/screenplay/extensions';
+import { typingMode } from '@/features/screenplay/transliterate';
 import { indexes, type ScriptDocument, type ScriptSettings, type ElementType } from '@/features/screenplay/model';
 import { dimensions, paginate, type LayoutResult } from '@/features/screenplay/layout';
 export function ScriptCanvas({ initialDocument, settings, zoom, language, onChange, onReady, onSelection, onLayout, onSave, onFind }: { initialDocument: ScriptDocument; settings: ScriptSettings; zoom: number; language: string; onChange: (doc:ScriptDocument)=>void; onReady: (editor:Editor)=>void; onSelection:(type:ElementType,id:string)=>void; onLayout:(layout:LayoutResult)=>void; onSave:()=>void; onFind:(replace:boolean)=>void }) {
@@ -13,7 +14,7 @@ export function ScriptCanvas({ initialDocument, settings, zoom, language, onChan
   const layoutTimer=useRef<ReturnType<typeof setTimeout>|null>(null), settingsRef=useRef(settings);settingsRef.current=settings;
   const editor=useEditor({
     immediatelyRender:false, shouldRerenderOnTransaction:false,
-    extensions:[StarterKit.configure({paragraph:false,heading:false,blockquote:false,bulletList:false,orderedList:false,listItem:false,listKeymap:false,code:false,codeBlock:false,horizontalRule:false,link:false,strike:false,trailingNode:false}),...screenplayNodes,ScreenplayKeys,SearchHighlight,Pagination],
+    extensions:[StarterKit.configure({paragraph:false,heading:false,blockquote:false,bulletList:false,orderedList:false,listItem:false,listKeymap:false,code:false,codeBlock:false,horizontalRule:false,link:false,strike:false,trailingNode:false}),...screenplayNodes,TeluguTransliteration,ScreenplayKeys,SearchHighlight,Pagination],
     content:initialDocument,
     editorProps:{ attributes:{class:'screenplay-editor',role:'textbox','aria-label':'Screenplay editor','aria-multiline':'true',spellcheck:'false'},
       handleKeyDown(view,event){
@@ -62,6 +63,7 @@ export function ScriptCanvas({ initialDocument, settings, zoom, language, onChan
       ed.view.dispatch(ed.state.tr.setMeta(paginationKey,result).setMeta('addToHistory',false));setPageHeight(result.pages.length*size.height+(result.pages.length-1)*24);handlers.current.onLayout(result);
     },180);
   }
+  useEffect(()=>{typingMode.language=language;},[language]);
   useEffect(()=>{if(editor)scheduleLayout(editor);},[editor,settings.paperSize]);
   useEffect(()=>()=>{if(layoutTimer.current)clearTimeout(layoutTimer.current);},[]);
   const size=dimensions(settings.paperSize);
