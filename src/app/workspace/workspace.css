@@ -1,0 +1,43 @@
+.production{overflow:auto;flex:1;padding:clamp(14px,2.6vw,42px);container-type:inline-size}
+.prod-top,.prod-tools,.prod-card-head,.runtime,.prod-tools>span,.prod-stages label,.prod-colours{display:flex;align-items:center;gap:8px}
+.prod-top,.prod-tools{flex-wrap:wrap;gap:16px}
+.prod-top>div:first-child{margin-right:auto;min-width:0;max-width:100%}
+.prod-top h1{margin:0;color:var(--accent-dark)}
+.prod-top select{max-width:min(100%,48cqw);background-color:transparent;border:0;font-size:clamp(22px,3cqw,34px);font-weight:700;letter-spacing:-.04em;padding:4px 32px 4px 0}
+.runtime{color:#606675;font-size:13px;gap:12px}
+.runtime strong{display:block;font-size:26px;letter-spacing:-.04em;color:var(--ink);line-height:1.15}
+.prod-summary{display:grid;grid-template-columns:repeat(6,1fr);background:white;border:1px solid var(--line);border-radius:10px;margin:24px 0 32px;overflow:hidden}
+.prod-summary button{padding:18px 14px;border-right:1px solid var(--line);font-weight:600}
+.prod-summary button:hover,.prod-summary button[aria-pressed=true],.prod-stages label:hover{background:var(--accent-bg)}
+.prod-summary span{display:flex;justify-content:space-between;gap:6px}
+.prod-summary b{font-weight:400;color:#575d6b}
+.prod-track{background:#eeeef5;border-radius:8px;margin-top:12px;height:6px}
+.prod-track i{background:var(--accent);border-radius:inherit}
+.prod-tools{font-size:13px;margin-bottom:16px}
+.prod-tools h2{font-size:21px;margin:0 auto 0 0}
+.prod-tools small{font-size:14px;color:var(--accent-dark);background:var(--accent-bg);padding:3px 8px;border-radius:20px}
+.prod-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.prod-grid article{display:flex;flex-direction:column;min-width:0;border:1px solid #25293324;border-radius:11px;padding:14px 16px;box-shadow:0 2px 4px #25293305}
+.prod-grid{position:relative}
+.prod-grid .prod-gap{background:var(--accent-bg)!important;border:2px dashed var(--accent);position:relative;box-shadow:none}
+.prod-gap>*{opacity:0}
+.prod-gap::after{content:"Move to " attr(data-slot);position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:var(--accent-dark)}
+@media(prefers-reduced-motion:no-preference){.prod-moving{transition:transform 160ms ease-out}}
+.prod-card-head b{margin-right:auto}
+.prod-card-head span{cursor:grab;color:#666}
+.prod-card-head span svg{pointer-events:none}
+.prod-text{display:block;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap;color:#515667;line-height:1.5;margin:10px 0 20px}
+.prod-text strong{display:block;font-size:21px;letter-spacing:-.035em;color:var(--ink);margin-bottom:4px}
+.prod-stages{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #25293321;padding-top:8px;gap:3px}
+.prod-stages label{position:relative;gap:5px;font-size:13px;min-height:32px;border-radius:5px}
+.prod-stages label:focus-within,.prod-colours button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
+.prod-stages select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.stage-dot{width:16px;height:16px;display:inline-grid;place-items:center;border:1.6px solid #787d8a;border-radius:100%;font-style:normal}
+.stage-1{background:linear-gradient(transparent 50%,#eb990c 50%);border-color:#dd8a00}
+.stage-2{background:#258641;border-color:#258641;color:white}
+.stage-3{border:0}
+.prod-colours{gap:12px;flex-wrap:wrap}
+.prod-colours button{width:29px;height:29px;border-radius:50%;border:1px solid #25293338}
+@container(max-width:880px){.prod-summary{grid-template-columns:repeat(3,1fr)}.prod-tools{gap:10px}.prod-summary button{padding:12px}}
+@container(max-width:570px){.prod-top>div:first-child{width:100%}.prod-top select{max-width:100%}.prod-top{justify-content:space-between;gap:10px}.runtime strong{font-size:21px}.runtime svg{display:none}.runtime{font-size:11px}.prod-summary{grid-template-columns:repeat(2,1fr);margin:16px 0}.prod-tools h2{width:100%}.prod-tools{font-size:12px}.prod-tools select{padding-left:6px;padding-right:25px}.prod-grid article{padding:12px}.prod-stages{grid-template-columns:repeat(2,1fr)}}
+.prod-grid .prod-moving,.prod-grid .prod-gap{pointer-events:none}

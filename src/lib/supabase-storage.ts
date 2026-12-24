@@ -69,3 +69,17 @@ export async function releaseLogin(key: string, windowStart: string) {
   const { error } = await supabase().rpc('release_workspace_login', { p_key: key, p_window_start: windowStart });
   check(error);
 }
+
+export async function getBoard(id:string) {
+  const {data,error}=await supabase().from('screenplays').select('id,production_boards(revision,cards)')
+    .eq('id',id).is('deleted_at',null).maybeSingle();
+  check(error);
+  if(!data) return;
+  const value=data.production_boards;
+  return (Array.isArray(value)?value[0]:value)??{revision:0,cards:[]};
+}
+export async function saveBoard(id:string,{revision,cards}:import('@/features/production/model').Board) {
+  const {data,error}=await supabase().rpc('save_production_board',{script:id,expected:revision,items:cards});
+  check(error);
+  return z.int().parse(data);
+}

@@ -1,4 +1,5 @@
 import 'server-only';
+import { boardSchema, type Board } from '@/features/production/model';
 import { storageBackend } from './storage-config';
 import type { createSchema, saveSchema } from '@/features/screenplay/model';
 import type { z } from 'zod';
@@ -17,3 +18,11 @@ export async function deleteScreenplay(id: string, revision: number) { return (a
 export async function duplicateScreenplay(id: string) { return (await adapter()).duplicateScreenplay(id); }
 export async function reserveLogin(key: string) { return (await adapter()).reserveLogin(key); }
 export async function releaseLogin(key: string, windowStart: string) { return (await adapter()).releaseLogin(key, windowStart); }
+
+export async function getBoard(id:string) {
+  const board=await (await adapter()).getBoard(id);
+  return board && boardSchema.parse(board);
+}
+export async function saveBoard(id:string,board:Board) {
+  return (await adapter()).saveBoard(id,board);
+}

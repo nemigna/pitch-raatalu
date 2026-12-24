@@ -18,6 +18,7 @@ export function db() {
     settings TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, scene_count INTEGER NOT NULL DEFAULT 0,
     page_count INTEGER, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT
   ); CREATE INDEX IF NOT EXISTS active_modified ON screenplays(updated_at DESC) WHERE deleted_at IS NULL;
+  CREATE TABLE IF NOT EXISTS production_boards (screenplay_id TEXT PRIMARY KEY REFERENCES screenplays(id) ON DELETE CASCADE, revision INTEGER NOT NULL, cards TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS login_attempts (client_key TEXT PRIMARY KEY, failures INTEGER NOT NULL, window_start INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
   globals.screenplayDb = d;
@@ -86,4 +87,20 @@ export function reserveLogin(key: string) {
 }
 export function releaseLogin(key: string, windowStart: string) {
   db().prepare('UPDATE login_attempts SET failures=MAX(0,failures-1) WHERE client_key=? AND window_start=?').run(key, Number(windowStart));
+}
+
+export function getBoard(id:string) {
+  const row=db().prepare(`SELECT b.revision,b.cards FROM screenplays s LEFT JOIN production_boards b
+    ON s.id=b.screenplay_id WHERE s.id=? AND s.deleted_at IS NULL`).get(id) as {revision:number|null;cards:string|null}|undefined;
+  return row && {revision:row.revision??0,cards:JSON.parse(row.cards??'[]')};
+}
+export function saveBoard(id:string,{revision,cards}:import('@/features/production/model').Board) {
+  const d=db();
+  return d.transaction(()=>{
+    if(!d.prepare('SELECT 1 FROM screenplays WHERE id=? AND deleted_at IS NULL').get(id)) return -1;
+    const result=revision===0
+      ? d.prepare('INSERT OR IGNORE INTO production_boards VALUES (?,1,?)').run(id,JSON.stringify(cards))
+      : d.prepare('UPDATE production_boards SET cards=?,revision=revision+1 WHERE screenplay_id=? AND revision=?').run(JSON.stringify(cards),id,revision);
+    return result.changes?revision+1:0;
+  }).immediate();
 }
