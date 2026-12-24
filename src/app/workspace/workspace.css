@@ -41,3 +41,33 @@
 @container(max-width:880px){.prod-summary{grid-template-columns:repeat(3,1fr)}.prod-tools{gap:10px}.prod-summary button{padding:12px}}
 @container(max-width:570px){.prod-top>div:first-child{width:100%}.prod-top select{max-width:100%}.prod-top{justify-content:space-between;gap:10px}.runtime strong{font-size:21px}.runtime svg{display:none}.runtime{font-size:11px}.prod-summary{grid-template-columns:repeat(2,1fr);margin:16px 0}.prod-tools h2{width:100%}.prod-tools{font-size:12px}.prod-tools select{padding-left:6px;padding-right:25px}.prod-grid article{padding:12px}.prod-stages{grid-template-columns:repeat(2,1fr)}}
 .prod-grid .prod-moving,.prod-grid .prod-gap{pointer-events:none}
+
+.prod-grid[data-size=Compact]{--card-width:260px}
+.prod-grid[data-size=Mini]{--card-width:176px}
+.prod-grid:not([data-size=Standard]){
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--card-width)),1fr));
+  gap:10px;
+}
+.prod-grid:not([data-size=Standard]) article{padding:8px 10px}
+.prod-grid:not([data-size=Standard]) .prod-card-head{font-size:12px;gap:5px}
+.prod-grid:not([data-size=Standard]) .prod-card-head .icon-button{width:26px;height:26px}
+.prod-grid:not([data-size=Standard]) .prod-text{margin:4px 0 10px}
+.prod-grid:not([data-size=Standard]) .prod-text strong{font-size:17px;line-height:1.3;margin:0}
+.prod-grid:not([data-size=Standard]) .prod-stages{grid-template-columns:repeat(3,1fr);gap:1px;padding-top:5px}
+.prod-grid:not([data-size=Standard]) .prod-stages label{font-size:12px;min-height:24px;gap:4px}
+.prod-grid[data-size=Mini] .prod-text strong{font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.prod-grid[data-size=Mini] .prod-stages label{font-size:11px}
+.prod-grid[data-size=Mini] .stage-dot{width:14px;height:14px}
+@container(max-width:570px){
+  .prod-grid[data-size=Mini]{--card-width:130px;gap:6px}
+  .prod-grid[data-size=Mini] article{padding:5px}
+  .prod-grid[data-size=Mini] .prod-card-head{gap:2px}
+  .prod-grid[data-size=Mini] .prod-card-head>svg{display:none}
+  .prod-grid[data-size=Mini] .prod-stages label{flex-direction:column;gap:1px;padding:3px 0}
+  .prod-grid[data-size=Mini] .prod-stages select{padding:0}
+  .prod-grid[data-size=Mini] .prod-text strong{font-size:14px}
+  .production:has(.prod-grid[data-size=Mini]) .prod-summary{grid-template-columns:repeat(3,1fr);margin:10px 0}
+  .production:has(.prod-grid[data-size=Mini]) .prod-summary button{font-size:12px;padding:7px 5px}
+  .production:has(.prod-grid[data-size=Mini]) .prod-track{margin-top:5px;height:4px}
+  .production:has(.prod-grid[data-size=Mini]) .prod-summary button span:first-child{flex-wrap:wrap;gap:2px}
+}

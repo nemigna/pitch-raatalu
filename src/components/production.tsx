@@ -1,5 +1,5 @@
 'use client';
-import { useState, useRef, type DragEvent } from 'react';
+import { useEffect, useState, useRef, type DragEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Clock, GripVertical, Plus, Check, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Shell } from './shell';
@@ -8,12 +8,22 @@ import { api } from '@/lib/client';
 import type { ScreenplayMeta } from '@/features/screenplay/model';
 import { departments, colours, insertAt, duration, newCard, progress, states, type Board, type Card, type Department } from '@/features/production/model';
 
+const sizeKey='pitch-raatalu.card-size';
+const sizes=['Standard','Compact','Mini'] as const;
+
 function Marker({state}:{state:typeof states[number]}) {
   return <i aria-hidden className={'stage-dot stage-'+states.indexOf(state)}>{state==='Completed'?<Check size={12} strokeWidth={3}/>:state==='Not applicable'?'–':null}</i>;
 }
 
 export function Production({scripts,id,initial}:{scripts:ScreenplayMeta[];id?:string;initial:Board}) {
   const router=useRouter();
+  const [size,setSize]=useState<typeof sizes[number]>('Standard');
+  useEffect(()=>{
+    try {
+      const saved=localStorage.getItem(sizeKey);
+      setSize(sizes.find(item=>item===saved)??'Standard');
+    } catch { /* Browser storage is optional. */ }
+  },[]);
   const [{cards,revision},setBoard]=useState(initial);
   const [draft,edit]=useState<Card|null>(null);
   const [deleting,confirmDelete]=useState(false);
@@ -117,6 +127,13 @@ export function Production({scripts,id,initial}:{scripts:ScreenplayMeta[];id?:st
       <div className="prod-tools">
         <h2>Sequences <small>{visible.length}</small></h2>
         {states.slice(0,3).map(s=><span key={s}><Marker state={s}/>{s}</span>)}
+        <select aria-label="Card size" title="Card size" value={size} onChange={e=>{
+          const next=sizes[e.target.selectedIndex];
+          setSize(next);
+          try { localStorage.setItem(sizeKey,next); } catch { /* Keep the session preference. */ }
+        }}>
+          {sizes.map(item=><option key={item} value={item}>{item} cards</option>)}
+        </select>
         <select aria-label="Progress by" value={weighted?'runtime':'count'} onChange={e=>weight(e.target.value==='runtime')}>
           <option value="count">By sequence</option><option value="runtime">By runtime</option>
         </select>
@@ -125,7 +142,7 @@ export function Production({scripts,id,initial}:{scripts:ScreenplayMeta[];id?:st
         </select>
       </div>
       {!visible.length&&<div className="empty-state">{filter?<button className="button" onClick={()=>filterBy(null)}>No pending {filter.toLowerCase()} · Show all</button>:<p>Add your first card to track a shot or sequence.</p>}</div>}
-      <div className="prod-grid" style={{gridTemplateRows:preview?.slots.filter(s=>s.x===0).map(s=>s.h+'px').join(' ')}} onDragOver={dragOver} onDrop={drop}>
+      <div className="prod-grid" data-size={size} style={{gridTemplateRows:preview?.slots.filter(s=>s.x===0).map(s=>s.h+'px').join(' ')}} onDragOver={dragOver} onDrop={drop}>
         {visible.map((c,original)=>{
           const i=order.indexOf(c);
           const slot=preview?.slots[i], origin=preview?.slots[original];
@@ -139,9 +156,9 @@ export function Production({scripts,id,initial}:{scripts:ScreenplayMeta[];id?:st
               <b>{String(i+1).padStart(2,'0')}</b><Clock size={15}/>{duration(c.seconds)}
               <button className="icon-button" disabled={busy} aria-label={'Edit '+c.name} onClick={()=>edit(c)}><MoreHorizontal size={19}/></button>
             </div>
-            <button className="prod-text" disabled={busy} onClick={()=>edit(c)}><strong>{c.name}</strong>{c.description}</button>
+            <button className="prod-text" disabled={busy} onClick={()=>edit(c)}><strong title={c.name}>{c.name}</strong>{size==='Standard'&&c.description}</button>
             <div className="prod-stages">{departments.map(d=><label key={d} title={d+' · '+c.status[d]}>
-              <Marker state={c.status[d]}/>{d}
+              <Marker state={c.status[d]}/>{size==='Mini'?d.slice(0,3):d}
               <select disabled={busy} aria-label={c.name+' · '+d} value={c.status[d]} onChange={e=>void save(cards.map(x=>x===c?{...c,status:{...c.status,[d]:e.target.value}}:x))}>
                 {states.map(s=><option key={s}>{s}</option>)}
               </select>
